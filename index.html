@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glean for Intuit</title>
+  <style>
+    :root {
+      --artifact-background: var(--theme-background, #ffffff);
+      --artifact-background-light: var(--theme-background-light, #f6f6f6);
+      --artifact-background-mid: var(--theme-background-mid, #f0f0f0);
+      --artifact-border-light: var(--theme-border-light, #e5e5e5);
+      --artifact-border-dark: var(--theme-border-dark, #cccccc);
+      --artifact-primary-brand: var(--theme-primary-brand, #343ced);
+      --artifact-primary-highlight: var(--theme-primary-highlight, #1b1b1b);
+      --artifact-primary-hover: var(--theme-primary-hover, #404040);
+      --artifact-selected: var(--theme-selected, #e8e8e8);
+      --artifact-text-primary: var(--theme-text-primary, #1b1b1b);
+      --artifact-text-secondary: var(--theme-text-secondary, #727272);
+      --artifact-text-highlight: var(--theme-text-highlight, #fff8e5);
+      --artifact-accent-soft: var(--artifact-selected);
+      --artifact-hero-glow: linear-gradient(135deg, var(--artifact-background-light), var(--artifact-background-mid));
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--artifact-background);
+      color: var(--artifact-text-primary);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    .shell { min-height: 100vh; background: var(--artifact-background); }
+    .container { max-width: 1220px; margin: 0 auto; padding: 40px 24px 84px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 24px;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+
+    .hero-main,
+    .hero-side,
+    .summary-card,
+    .section,
+    .detail-card,
+    .closing,
+    .highlight-band {
+      background: var(--artifact-background-light);
+      color: var(--artifact-text-primary);
+      border: 1px solid var(--artifact-border-light);
+      border-radius: 24px;
+    }
+
+    .hero-main {
+      padding: 34px;
+      background: var(--artifact-hero-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -100px;
+      width: 300px;
+      height: 300px;
+      border-radius: 999px;
+      background: var(--artifact-accent-soft);
+      filter: blur(28px);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--artifact-background);
+      border: 1px solid var(--artifact-border-light);
+      color: var(--artifact-text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      font-weight: 700;
+      max-width: 10ch;
+    }
+
+    .hero-copy {
+      margin: 0;
+      max-width: 64ch;
+      color: var(--artifact-text-secondary);
+      line-height: 1.68;
+      font-size: 18px;
+    }
+
+    .hero-side {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: space-between;
+    }
+
+    .hero-side h2,
+    .mini-label {
+      margin: 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--artifact-text-secondary);
+      font-weight: 600;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: var(--artifact-background);
+      border: 1px solid var(--artifact-border-light);
+      color: var(--artifact-text-primary);
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .hero-note {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: var(--artifact-background);
+      border: 1px solid var(--artifact-border-light);
+      color: var(--artifact-text-secondary);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .nav {
+      position: sticky;
+      top: 14px;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 12px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--artifact-background) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--artifact-border-light);
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--artifact-text-secondary);
+      background: var(--artifact-background-light);
+      border: 1px solid var(--artifact-border-light);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .nav a:hover, .nav a:focus-visible {
+      outline: none;
+      transform: translateY(-1px);
+      background: var(--artifact-selected);
+      color: var(--artifact-text-primary);
+      border-color: var(--artifact-border-dark);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      padding: 18px;
+      min-height: 162px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 180ms ease, border-color 180ms ease;
+    }
+
+    .summary-card:hover { transform: translateY(-2px); border-color: var(--artifact-border-dark); }
+    .summary-num { font-size: 12px; color: var(--artifact-text-secondary); letter-spacing: 0.08em; text-transform: uppercase; }
+    .summary-title { margin: 0; font-size: 18px; line-height: 1.2; font-weight: 650; }
+    .summary-text { margin: 0; color: var(--artifact-text-secondary); line-height: 1.58; font-size: 14px; }
+
+    .highlight-band {
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .highlight-band p { margin: 0; line-height: 1.72; }
+    .highlight-band .lead { color: var(--artifact-text-primary); font-size: 17px; }
+    .highlight-band .sub { color: var(--artifact-text-secondary); font-size: 15px; }
+
+    .sections { display: grid; gap: 18px; }
+
+    .section {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .section-label { position: sticky; top: 92px; }
+    .section-kicker { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--artifact-text-secondary); }
+    .section-title { margin: 0; font-size: 30px; line-height: 1.04; letter-spacing: -0.03em; }
+
+    .section-body > p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.76;
+      color: var(--artifact-text-primary);
+    }
+
+    .section-body > p.secondary {
+      color: var(--artifact-text-secondary);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 8px;
+    }
+
+    .detail-card {
+      padding: 16px 16px 18px;
+      background: var(--artifact-background);
+      border-radius: 18px;
+    }
+
+    .detail-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .detail-card p {
+      margin: 0;
+      color: var(--artifact-text-secondary);
+      font-size: 14px;
+      line-height: 1.62;
+    }
+
+    .closing {
+      margin-top: 22px;
+      padding: 32px;
+      background: var(--artifact-primary-highlight);
+      color: var(--artifact-background);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .closing::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -36px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: var(--artifact-primary-hover);
+      opacity: 0.55;
+    }
+
+    .closing h2 {
+      margin: 0 0 12px;
+      position: relative;
+      color: var(--artifact-background);
+      font-size: 32px;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+    }
+
+    .closing p {
+      margin: 0;
+      position: relative;
+      max-width: 78ch;
+      color: var(--artifact-background-light);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUp 700ms ease forwards;
+    }
+
+    .delay-1 { animation-delay: 90ms; }
+    .delay-2 { animation-delay: 160ms; }
+    .delay-3 { animation-delay: 230ms; }
+    .delay-4 { animation-delay: 300ms; }
+    .delay-5 { animation-delay: 370ms; }
+    .delay-6 { animation-delay: 440ms; }
+
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1040px) {
+      .hero, .highlight-band, .section { grid-template-columns: 1fr; }
+      .summary-grid, .detail-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-label { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 24px 16px 64px; }
+      .hero-main, .hero-side, .summary-card, .section, .detail-card, .closing, .highlight-band { padding: 22px; border-radius: 20px; }
+      .summary-grid, .detail-grid { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .fade-up, .summary-card, .nav a { animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important; }
+    }
+
+    @media print {
+      body {
+        margin: 0;
+        padding: 0.4in 0.6in;
+        background: #fff;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .container, .dashboard, .shell, main { max-width: 100% !important; width: 100% !important; }
+      [style*="position:sticky"], [style*="position: sticky"], [class*="topbar"], [class*="navbar"], [class*="header"][class*="sticky"] { position: static !important; }
+      section, [class*="section"], .header { break-inside: avoid; margin-bottom: 20px !important; }
+      [class*="card"], [class*="Card"] { break-inside: avoid; padding: 18px !important; box-shadow: none !important; border: 1px solid rgba(0,0,0,0.08); }
+      [class*="grid"], [class*="row"] { gap: 10px !important; margin-bottom: 20px !important; }
+      [class*="chart"], [class*="Chart"] { break-inside: avoid; height: 240px !important; }
+      [class*="chart"][class*="tall"], [class*="Chart"][class*="tall"], [class*="chart"][class*="full"], [class*="Chart"][class*="full"] { height: 280px !important; }
+      table, thead, .funnel, .heatmap, .list, .goals { break-inside: avoid; }
+      [class*="quote-list"], [class*="scroll"], [style*="max-height"], [style*="overflow"] { max-height: none !important; overflow: visible !important; }
+      [class*="tab-panel"], [class*="tabpanel"] { display: block !important; }
+      [class*="tab-bar"], [class*="tabs"]:not([class*="panel"]) { display: none !important; }
+      [class*="fade"], [class*="animate"], [class*="slide"] { opacity: 1 !important; transform: none !important; }
+      .nav { display: none !important; }
+      .hero, .summary-grid, .highlight-band, .section, .detail-grid { grid-template-columns: 1fr !important; }
+      .closing { background: #1b1b1b !important; color: #ffffff !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="container">
+      <section class="hero">
+        <div class="hero-main fade-up">
+          <div class="eyebrow">External brief · Intuit</div>
+          <h1>Glean for Intuit</h1>
+          <p class="hero-copy">
+            A flexible enterprise AI platform that combines strong search and retrieval performance with the customization,
+            governance, and extensibility Intuit needs across search, internal APIs, model access, and cross-team workflows.
+          </p>
+        </div>
+        <aside class="hero-side fade-up delay-1">
+          <div>
+            <h2>Core themes</h2>
+          </div>
+          <div class="pill-list">
+            <div class="pill">Custom search applications</div>
+            <div class="pill">Ranking and metadata controls</div>
+            <div class="pill">Enterprise context via MCP</div>
+            <div class="pill">Configurable gateway and guardrails</div>
+            <div class="pill">Team-specific coordination workflows</div>
+          </div>
+          <div class="hero-note">
+            The key message is not just that Glean works well out of the box. It is that the platform can be shaped around Intuit's own business contexts, authoritative sources, internal APIs, governance requirements, and workflow patterns.
+          </div>
+        </aside>
+      </section>
+
+      <nav class="nav fade-up delay-2" aria-label="Section navigation">
+        <a href="#search-chat">Search and chat</a>
+        <a href="#context-layer">Enterprise context</a>
+        <a href="#gateway">Gateway and governance</a>
+        <a href="#coordination">Coordination</a>
+        <a href="#why-it-matters">Why it matters</a>
+      </nav>
+
+      <section class="summary-grid">
+        <article class="summary-card fade-up delay-2">
+          <div class="summary-num">01</div>
+          <h3 class="summary-title">Customization in search and chat</h3>
+          <p class="summary-text">Custom analytics, custom search applications, ranking controls, metadata enrichment, and better admin troubleshooting for specialized enterprise needs.</p>
+        </article>
+        <article class="summary-card fade-up delay-3">
+          <div class="summary-num">02</div>
+          <h3 class="summary-title">Customizable enterprise context</h3>
+          <p class="summary-text">A rich context layer that can be connected headlessly into Intuit's existing AI ecosystem through MCP, APIs, and command-line interfaces.</p>
+        </article>
+        <article class="summary-card fade-up delay-4">
+          <div class="summary-num">03</div>
+          <h3 class="summary-title">Configurable AI gateway</h3>
+          <p class="summary-text">A control plane for MCPs, internal APIs, skills, models, guardrails, budgets, observability, and user-level access control.</p>
+        </article>
+        <article class="summary-card fade-up delay-5">
+          <div class="summary-num">04</div>
+          <h3 class="summary-title">Flexible coordination workflows</h3>
+          <p class="summary-text">Project, contributor, blocker, priority, and role-specific intelligence that can support how different teams operate across the business.</p>
+        </article>
+      </section>
+
+      <section class="highlight-band fade-up delay-3">
+        <div>
+          <p class="mini-label">What matters most</p>
+        </div>
+        <div>
+          <p class="lead">Intuit cares deeply about customization ability in the platform. That makes the most important story not simply better search quality, but the ability to adapt search behavior, shape enterprise context, configure tool and model access, and support different teams with different workflows.</p>
+          <p class="sub">This version emphasizes those elements in more detail so the external narrative reflects the revised source material more completely.</p>
+        </div>
+      </section>
+
+      <section class="sections">
+        <article class="section fade-up delay-2" id="search-chat">
+          <div class="section-label">
+            <p class="section-kicker">01 · Platform</p>
+            <h2 class="section-title">A stronger search and chat platform</h2>
+          </div>
+          <div class="section-body">
+            <p>
+              Glean can support Intuit's search and chat experiences with a platform that combines strong out-of-the-box relevance with the customization large enterprises need for long-tail requirements.
+            </p>
+            <p>
+              The revised value story should explicitly highlight that Glean supports custom analytics, including detailed usage-event firehoses for large enterprises, and that Glean's data team can collaborate with Intuit on how those analytics are used. This is important for teams that want deeper visibility than a standard admin console can provide.
+            </p>
+            <p>
+              Glean also supports custom search agents and custom search applications so individual teams can configure how search should work for their own use cases, including which sources should be treated as authoritative. This matters because customization at the application layer lets Intuit support different business contexts without forcing one global search behavior on every team.
+            </p>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Custom analytics</h4>
+                <p>Detailed analytics events can give enterprise teams deeper insight into search behavior, usage patterns, and performance beyond standard dashboards.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Custom search applications</h4>
+                <p>Different teams can configure experiences around their own use cases, including which data sources should carry more authority in a given workflow.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Ranking customization</h4>
+                <p>Administrators can influence ranking in a controlled way, helping promote the right content without forcing risky manual tuning across the entire system.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Metadata enrichment and troubleshooting</h4>
+                <p>APIs for metadata enhancement and better admin troubleshooting can help teams inspect, improve, and operate search with more confidence.</p>
+              </div>
+            </div>
+            <p class="secondary">
+              This balance matters. Enterprise search should not require heavy manual tuning for every query, but administrators should still have the ability to customize relevance, enrich documents with additional metadata, troubleshoot missing results, and adapt the experience for specialized teams, workflows, and business rules.
+            </p>
+            <p class="secondary">
+              The revised document also reinforces two broader differentiators: Glean's work on conversational search performance and Glean's auto-tuning architecture. The point for Intuit is not to choose between automation and control, but to get both: auto-improving relevance for the broad set of common queries, combined with sufficient controls and overrides for specific enterprise requirements.
+            </p>
+          </div>
+        </article>
+
+        <article class="section fade-up delay-3" id="context-layer">
+          <div class="section-label">
+            <p class="section-kicker">02 · Context</p>
+            <h2 class="section-title">A customizable enterprise context layer for AI</h2>
+          </div>
+          <div class="section-body">
+            <p>
+              As Intuit expands its use of AI applications, one of the biggest drivers of output quality and cost efficiency is the quality of the enterprise context those applications can access.
+            </p>
+            <p>
+              Glean provides a rich and customizable enterprise context layer that understands organizational content, people, permissions, governance policies, activities, and tools, and makes that context available headlessly through MCP, APIs, and command-line interfaces.
+            </p>
+            <p>
+              This matters because it allows Intuit to improve third-party AI applications without rebuilding the full context layer inside each one. Instead of treating search, chat, coding tools, and agents as separate systems that all need their own enterprise retrieval logic, Intuit can plug them into a shared context foundation that is already aware of permissions, organizational knowledge, and work activity.
+            </p>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Better quality and token efficiency</h4>
+                <p>Higher-quality enterprise context can improve answer quality while reducing token consumption in AI applications.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Headless integration model</h4>
+                <p>Context can be exposed through MCP, APIs, and command-line interfaces so teams can use it in the surfaces they already prefer.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Customizable around Intuit's ecosystem</h4>
+                <p>The context layer can be adapted around internal APIs, enterprise policies, permissions, and workflow requirements instead of forcing a fixed experience.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Reusable across multiple AI apps</h4>
+                <p>The same context foundation can support applications such as chat assistants, developer tools, agents, and orchestration layers.</p>
+              </div>
+            </div>
+            <p class="secondary">
+              The revised document explicitly frames this as a way to make tools like Claude, ChatGPT, Cursor, and other enterprise AI applications more effective and more efficient. For Intuit, that makes customization of context just as important as customization of the search UI itself.
+            </p>
+          </div>
+        </article>
+
+        <article class="section fade-up delay-4" id="gateway">
+          <div class="section-label">
+            <p class="section-kicker">03 · Governance</p>
+            <h2 class="section-title">A configurable AI gateway for tools, models, and guardrails</h2>
+          </div>
+          <div class="section-body">
+            <p>
+              Glean can serve as the control plane for how AI applications access tools and models across the enterprise.
+            </p>
+            <p>
+              Through Glean's MCP Gateway, Intuit can centrally configure the MCPs, skills, and enterprise tools needed across the business. That includes out-of-the-box connectivity to many enterprise applications, as well as the ability to configure Intuit's own internal APIs and MCPs inside the same framework.
+            </p>
+            <p>
+              This is important because the value is not only centralization. It is configurable centralization: one place to expose capabilities to AI applications while still controlling which tools and skills are available to which users, what guardrails should apply, and how usage should be observed and audited.
+            </p>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Configurable MCP and skill access</h4>
+                <p>Intuit can decide which skills, tools, and MCP capabilities are available to different user groups or use cases.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Internal APIs and MCPs</h4>
+                <p>Intuit's internal systems can be incorporated into the same gateway so orchestration is not limited to vendor-provided tools.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Centralized guardrails and observability</h4>
+                <p>Policy, monitoring, and auditability can be applied consistently across tool execution and model usage.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Model choice with governance</h4>
+                <p>Leading foundation models, open-source models, and on-prem deployments can be exposed through a standard interface with budgets and access controls.</p>
+              </div>
+            </div>
+            <p class="secondary">
+              The revised document also highlights a practical advantage of Glean's enterprise context here: better tool selection. Because Glean understands the user's enterprise context and actions, the platform can help AI applications identify the most relevant tools and skills for the task at hand, which can improve both accuracy and token efficiency.
+            </p>
+          </div>
+        </article>
+
+        <article class="section fade-up delay-5" id="coordination">
+          <div class="section-label">
+            <p class="section-kicker">04 · Operations</p>
+            <h2 class="section-title">A way to simplify coordination work across teams</h2>
+          </div>
+          <div class="section-body">
+            <p>
+              Beyond search and model access, Glean can help Intuit reduce the overhead of coordination by connecting enterprise content, communication, project work, and people context into a shared knowledge graph.
+            </p>
+            <p>
+              That gives teams a practical way to understand what is being worked on, who is contributing, what the current status is, what action items need follow-up, and what issues require attention. In the revised source, this story is expanded well beyond simple project summaries into a more complete live map of the business.
+            </p>
+            <p>
+              That includes questions such as which initiatives matter most right now, which teams are driving them, where momentum is increasing or slowing, which efforts are under-resourced or over-coordinated, where duplicate work is happening across teams, and which decisions are blocked because key context or stakeholders are missing.
+            </p>
+            <div class="detail-grid">
+              <div class="detail-card">
+                <h4>Project and initiative visibility</h4>
+                <p>Teams can understand what projects and company initiatives are active, who is working on them, how work is progressing, and where momentum is increasing or slowing.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Contributor, stakeholder, and dependency discovery</h4>
+                <p>Users can identify who to talk to for a project, who the active contributors are, which customers or opportunities are connected to the work, and which missing stakeholders are blocking decisions.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Automated summaries, action items, and blockers</h4>
+                <p>Relevant meetings, tasks, documents, pull requests, email, and chat can be synthesized into updates, action items, open issues, and the next steps needed to unblock execution.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Duplicate work and coordination drag</h4>
+                <p>Teams can spot where multiple groups are solving the same problem independently, where work is over-coordinated, and where effort could be consolidated into a shared platform or reusable pattern.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Role-specific operating intelligence</h4>
+                <p>Product, engineering, support, revenue, risk, legal, and security teams can each get views tailored to the signals, decisions, and workflows that matter most to their function.</p>
+              </div>
+              <div class="detail-card">
+                <h4>Customizable workflow support</h4>
+                <p>These coordination experiences can be tailored to the specific entities, priorities, follow-up patterns, and decision processes that matter to different teams.</p>
+              </div>
+            </div>
+            <p class="secondary">
+              The important point for Intuit is that customization does not stop at search ranking or APIs. It also applies to how teams consume context operationally: the projects, customers, issues, decisions, risk signals, and follow-up workflows each team needs to see can differ, and the platform should be flexible enough to support those variations.
+            </p>
+            <p class="secondary">
+              The latest revision makes this especially clear by showing how the same platform can support role-specific intelligence for product and engineering leaders, customer and support leaders, revenue teams, and risk, legal, and security teams. That strengthens the external story because it ties customization directly to day-to-day operating value, not just platform configuration.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="closing fade-up delay-6" id="why-it-matters">
+        <h2>Why this matters for Intuit</h2>
+        <p>
+          The opportunity is not just to improve a single search experience. It is to give Intuit a flexible enterprise AI foundation that can support better search and chat, improve third-party AI tools through better context, centralize governance for tools and models, and reduce operational friction across teams while preserving the ability to customize experiences for different business groups. The latest source material reinforces that this flexibility extends from search behavior and enterprise context all the way into initiative tracking, blocked-decision analysis, duplicate-work detection, and role-specific operating intelligence. That combination is what makes the platform story stronger: not only quality and governance, but customization, observability, extensibility, and control in the places enterprise teams care about most.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    window.GleanBridge.postMessage({
+      actionId: 'export-pdf',
+      type: 'glean-add-menu',
+      metadata: { label: 'Export as PDF', icon: 'export' }
+    });
+    window.GleanBridge.onMessage('action', function(data) {
+      if (data.actionId === 'export-pdf') window.print();
+    });
+
+    function prepareChartsForPrint() {
+      document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {
+        var chart = echarts.getInstanceByDom(el);
+        if (!chart) return;
+        var img = new Image();
+        img.src = chart.getDataURL({ type: 'png', pixelRatio: 2 });
+        img.className = 'print-chart-img';
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;position:absolute;top:0;left:0;z-index:10;';
+        el.dataset.prevPosition = el.style.position;
+        el.style.position = 'relative';
+        el.appendChild(img);
+      });
+    }
+
+    function cleanUpAfterPrint() {
+      document.querySelectorAll('[_echarts_instance_]').forEach(function(el) {
+        var img = el.querySelector('.print-chart-img');
+        if (!img) return;
+        img.remove();
+        el.style.position = el.dataset.prevPosition || '';
+        delete el.dataset.prevPosition;
+      });
+    }
+
+    window.addEventListener('beforeprint', prepareChartsForPrint);
+    window.addEventListener('afterprint', cleanUpAfterPrint);
+  </script>
+</body>
+</html>
